@@ -11,6 +11,7 @@ using namespace std;
 //Function Declarations
 void addExpense(Expense expenses[], int &count, int size);
 void viewExpenses(Expense expenses[], int count);
+void sortExpenses(Expense expenses[], int count);
 
 int main(){
 
@@ -28,7 +29,8 @@ int main(){
         cout << "\nPERSONAL BUDGET AND EXPENSE TRACKER" << endl;
         cout << "1. Add expense" << endl;
         cout << "2. View expense" << endl;
-        cout << "3. Exit" << endl;
+        cout << "3. Sort Expenses by Amount" << endl;
+        cout << "4. Exit" << endl;
 
         cout << "Enter your choice: ";
         cin >> choice;
@@ -53,15 +55,20 @@ int main(){
                     viewExpenses(expenses, count);
                     break;
                 case 3:
+                    sortExpenses(expenses, count);
+                    break;
+                
+                case 4:
                     cout << "Goodbye!" << endl;
                     break;
+
                 default:
                     cout << "Invalid choice. Choose 1, 2, or 3." << endl;
 
             }
         }
 
-    } while(choice != 3);
+    } while(choice != 4);
     
     return 0;
 }
@@ -152,4 +159,34 @@ void viewExpenses(Expense expenses[], int count){
         cout << "Date: " << expenses[i].getDate() << endl;
         cout << "Amount: $" << expenses[i].getAmount() << endl;
     }
+
+}
+
+    //Bubble Sort Function
+    //Sorts expenses by amount, from smallest to largest.
+    void sortExpenses(Expense expenses[], int count){
+
+        //Check if there are enough expenses to sort.
+        if(count < 2){
+            cout << "Not enough expenses to sort." << endl;
+            return;
+        }
+
+        //Bubble Sort
+        for(int i = 0; i < count - 1; i++){
+            for(int j = 0; j < count - i - 1; j++){
+
+                //Compare the amounts of two expenses.
+                if(expenses[j].getAmount() > expenses[j + 1].getAmount()){
+
+                    //Swap the two Expense objects.
+                    Expense temp = expenses[j];
+                    expenses[j] = expenses[j + 1];
+                    expenses[j + 1] = temp;
+                }
+            }    
+        } 
+       
+        cout << "Expenses sorted by amount." << endl;
+        
 }
