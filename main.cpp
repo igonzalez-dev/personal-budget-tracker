@@ -6,12 +6,16 @@
 
 using namespace std;
 
-// Main Program
-// Allows the uesr to enter mutliple expenses and display the information stored in the array.
+//Main Program
+//Allows the user to enter mutliple expenses and display the information stored in the array.
 //Function Declarations
 void addExpense(Expense expenses[], int &count, int size);
 void viewExpenses(Expense expenses[], int count);
 void sortExpenses(Expense expenses[], int count);
+void setMonthlyBudget(double &monthlyBudget);
+void viewMonthlyBudget(Expense expenses[], int count, double monthlyBudget);
+void resetMonth(Expense expenses[], int &count, double &monthlyBudget);
+
 
 int main(){
 
@@ -23,14 +27,20 @@ int main(){
     int count = 0;
     int choice = 0;
 
+    //Monthly budget. Zero means no budget has been set.
+    double monthlyBudget = 0.0;
+
     //Main Menu
     //Repeats until the user chooses Exit.
     do{
         cout << "\nPERSONAL BUDGET AND EXPENSE TRACKER" << endl;
         cout << "1. Add expense" << endl;
-        cout << "2. View expense" << endl;
+        cout << "2. View expenses" << endl;
         cout << "3. Sort Expenses by Amount" << endl;
-        cout << "4. Exit" << endl;
+        cout << "4. Set Monthly Budget" << endl;
+        cout << "5. View Monthly Budget" << endl;
+        cout << "6. Reset Month" << endl;
+        cout << "7. Exit" << endl;
 
         cout << "Enter your choice: ";
         cin >> choice;
@@ -59,21 +69,33 @@ int main(){
                     break;
                 
                 case 4:
+                    setMonthlyBudget(monthlyBudget);
+                    break;
+
+                case 5:
+                    viewMonthlyBudget(expenses, count, monthlyBudget);
+                    break;
+
+                case 6:
+                    resetMonth(expenses, count, monthlyBudget);
+                    break;
+                
+                case 7:
                     cout << "Goodbye!" << endl;
                     break;
 
                 default:
-                    cout << "Invalid choice. Choose 1, 2, or 3." << endl;
+                    cout << "Invalid choice. Choose 1 through 7." << endl;
 
             }
         }
 
-    } while(choice != 4);
+    } while(choice != 7);
     
     return 0;
 }
 
- //Add Expense Function
+//Add Expense Function
 //Adds one expense to the array.
 void addExpense(Expense expenses[], int &count, int size){
 
@@ -190,3 +212,113 @@ void viewExpenses(Expense expenses[], int count){
         cout << "Expenses sorted by amount." << endl;
         
 }
+
+//Set Monthly Budget Function
+//Allows the user to enter or update the monthly budget.
+void setMonthlyBudget(double &monthlyBudget){
+
+        double newBudget = 0.0;
+
+//Keep asking until the user enters a positive amount.
+do{
+         cout << "Enter monthly budget: $";
+         cin >> newBudget;
+
+        //Check if the user entered a valid number.
+        if(cin.fail()){
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Invalid budget. Please enter a number." << endl;
+            newBudget = 0;
+    }
+    else{
+        cin.ignore(1000, '\n');
+
+        if(newBudget <= 0){
+            cout << "Budget must be greater than 0." << endl;
+        }
+    }
+} while(newBudget <= 0);
+ 
+    //Store the new monthly budget.
+    monthlyBudget = newBudget;
+
+    cout << fixed << setprecision(2);
+    cout << "Monthly budget set to $" << monthlyBudget << endl;
+    }
+
+
+ //View Monthly Budget Function
+ //Calculates total spending and remaining budget.
+ void viewMonthlyBudget(Expense expenses[], int count, double monthlyBudget){
+
+     //Check if a monthly budget has been set.
+     if(monthlyBudget <= 0){
+         cout << "No monthly budget has been set." << endl;
+         return;
+     }
+
+     //Calculate the total amount spent.
+     double totalSpent = 0.0;
+
+     for(int i = 0; i < count; i++){
+         totalSpent += expenses[i].getAmount();
+     }
+
+     //Calculate how much money remains.
+     double remaining = monthlyBudget - totalSpent;
+
+     //Display budget information.
+     cout << fixed << setprecision(2);
+     cout << "\nMonthly Budget Summary" << endl;
+     cout << "--------------------" << endl;
+     cout << "Monthly Budget: $" << monthlyBudget << endl;
+     cout << "Total Spent: $" << totalSpent << endl;
+     cout << "Remaining: $" << remaining << endl;
+
+     //Check the current budget status.
+     if(totalSpent > monthlyBudget){
+         cout << "Warning: You are over your monthly budget!" << endl;
+     }
+     else if(totalSpent >= monthlyBudget){
+         cout << "You have reached your monthly budget." << endl;
+     }
+     else if(totalSpent >= monthlyBudget * 0.80){
+         cout << "Warning: You are approaching your monthly budget." << endl;
+     }
+     else{
+         cout << "You are within your monthly budget." << endl;
+     }
+ }
+
+
+ //Reset Month Function
+ //Clears all expenses and the current monthly budget.
+ void resetMonth(Expense expenses[], int &count, double &monthlyBudget){
+
+     char confirm;
+
+     //Warn the user before clearing information.
+     cout << "\nWARNING: This will clear all expenses and the monthly budget." << endl;
+     cout << "Are you sure you want to reset? (Y/N): ";
+     cin >> confirm;
+     cin.ignore(1000, '\n');
+
+     //Only reset if the user confirms.
+     if(confirm == 'Y' || confirm == 'y'){
+
+         //Clear the stored Expense objects.
+         for(int i = 0; i < count; i++){
+             expenses[i] = Expense();
+         }
+
+         //Reset the expense count and monthly budget.
+         count = 0;
+         monthlyBudget = 0.0;
+
+         cout << "Monthly information reset successfully." << endl;
+     }
+     else{
+         cout << "Reset canceled." << endl;
+     }
+ }
