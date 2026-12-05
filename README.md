@@ -34,6 +34,10 @@ Run the program:
 
 ![Monthly Budget Summary](budget.png)
 
+## Program Architecture
+
+![Program Architecture](architecture.png)
+
 ## Video Presentation
 
 Video link will be added after recording.
